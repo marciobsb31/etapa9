@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastros Básicos - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .sidebar { background-color: #ffffff; border-right: 1px solid #e9ecef; }
+        .nav-link { color: #495057; font-weight: 500; padding: 0.8rem 1rem; border-radius: 0.5rem; margin-bottom: 0.2rem; }
+        .nav-link:hover, .nav-link.active { background-color: #f1f3f5; color: #2a9d8f; }
+        .btn-teal { background-color: #2a9d8f; color: white; border-color: #2a9d8f; }
+        .btn-teal:hover { background-color: #21867a; color: white; }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-md-row" style="min-height: 100vh;">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar p-3 d-flex flex-column" style="width: 250px; min-width: 250px;">
+            <div class="d-flex justify-content-center align-items-center mb-4">
+                <img th:src="@{/images/logo.png}" alt="MediCare Logo" style="max-width: 150px; height: auto;">
+            </div>
+            
+            <nav class="nav flex-column mb-auto">
+                <a th:href="@{/admin/dashboard}" class="nav-link d-flex align-items-center"><i class="bi bi-grid me-2"></i>Dashboard</a>
+                <a th:href="@{/admin/funcionarios}" class="nav-link d-flex align-items-center"><i class="bi bi-people me-2"></i>Funcionários</a>
+                <a th:href="@{/admin/medicos}" class="nav-link d-flex align-items-center"><i class="bi bi-heart-pulse me-2"></i>Médicos</a>
+                <a th:href="@{/admin/cadastros}" class="nav-link active d-flex align-items-center"><i class="bi bi-list-check me-2"></i>Cadastros Básicos</a>
+                <a th:href="@{/admin/relatorios}" class="nav-link d-flex align-items-center"><i class="bi bi-graph-up me-2"></i>Relatórios</a>
+            </nav>
+            <div class="mt-auto mb-3 mx-1">
+                <a th:href="@{/logout}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center fw-medium">
+                    <i class="bi bi-box-arrow-left me-2"></i> Sair
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-grow-1">
+            <!-- Header -->
+            <header class="bg-white p-3 border-bottom d-flex justify-content-between align-items-center shadow-sm" style="height: 70px;">
+                <div></div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-end">
+                        <div class="fw-bold fs-6" style="line-height: 1.2;" th:text="${nomeUsuario}">Administrador</div>
+                        <small class="text-muted">Admin</small>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="p-4">
+                
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1">Cadastros básicos</h2>
+                    <p class="text-muted">Especialidades e convênios utilizados no agendamento</p>
+                </div>
+                
+                <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle me-2"></i><span th:text="${sucesso}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${erro}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <div class="row g-4">
+                    
+                    <!-- Especialidades -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h5 class="fw-bold mb-1">Especialidades</h5>
+                                    <p class="text-muted small mb-0">Ative, edite ou inclua novas opções</p>
+                                </div>
+                                <button class="btn btn-sm btn-teal px-3" data-bs-toggle="modal" data-bs-target="#modalEspecialidade"><i class="bi bi-plus-lg me-1"></i> Adicionar</button>
+                            </div>
+                            
+                            <ul class="list-group list-group-flush border-top">
+                                <li th:if="${#lists.isEmpty(especialidades)}" class="list-group-item text-muted py-3 text-center">Nenhuma especialidade cadastrada</li>
+                                <li th:each="e : ${especialidades}" class="list-group-item d-flex justify-content-between align-items-center py-3 px-0 border-bottom">
+                                    <span class="fw-medium" th:text="${e.nome}">Nome</span>
+                                    <div>
+                                        <span th:if="${e.status == 'ATIVO'}" class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 me-2">Ativo</span>
+                                        <form th:action="@{/admin/cadastros/especialidade/excluir/{id}(id=${e.id})}" method="post" class="d-inline" onsubmit="return confirm('Tem certeza?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-3" title="Excluir"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Convênios -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h5 class="fw-bold mb-1">Convênios</h5>
+                                    <p class="text-muted small mb-0">Planos disponíveis para os pacientes</p>
+                                </div>
+                                <button class="btn btn-sm btn-teal px-3" data-bs-toggle="modal" data-bs-target="#modalConvenio"><i class="bi bi-plus-lg me-1"></i> Adicionar</button>
+                            </div>
+                            
+                            <ul class="list-group list-group-flush border-top">
+                                <li th:if="${#lists.isEmpty(convenios)}" class="list-group-item text-muted py-3 text-center">Nenhum convênio cadastrado</li>
+                                <li th:each="c : ${convenios}" class="list-group-item d-flex justify-content-between align-items-center py-3 px-0 border-bottom">
+                                    <span class="fw-medium" th:text="${c.nome}">Nome</span>
+                                    <div>
+                                        <span th:if="${c.status == 'ATIVO'}" class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 me-2">Ativo</span>
+                                        <form th:action="@{/admin/cadastros/convenio/excluir/{id}(id=${c.id})}" method="post" class="d-inline" onsubmit="return confirm('Tem certeza?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-3" title="Excluir"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="modalEspecialidade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/cadastros/especialidade/salvar}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Nova Especialidade</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-medium">Nome da Especialidade</label>
+                            <input type="text" name="nome" class="form-control" required placeholder="Ex: Cardiologia">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-teal">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalConvenio" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/cadastros/convenio/salvar}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Novo Convênio</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-medium">Nome do Convênio</label>
+                            <input type="text" name="nome" class="form-control" required placeholder="Ex: Unimed">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-teal">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

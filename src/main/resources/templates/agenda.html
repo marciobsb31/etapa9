@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Médica - MediCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .btn-teal {
+            background-color: #2a9d8f;
+            color: white;
+            border-color: #2a9d8f;
+        }
+        .btn-teal:hover {
+            background-color: #21867a;
+            color: white;
+            border-color: #21867a;
+        }
+        .slot-livre { background-color: #e6f6f4; border: 1px solid #c7ece7; }
+        .slot-ocupado { background-color: #fff8e1; border: 1px solid #ffecb3; }
+        .slot-bloqueado { background-color: #f8f9fa; border: 1px solid #e9ecef; }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="d-flex flex-column flex-md-row" style="min-height: 100vh;">
+            <!-- Sidebar -->
+            <aside class="sidebar p-3 d-flex flex-column" style="width: 250px; min-width: 250px;">
+                <div class="d-flex justify-content-center align-items-center mb-4">
+                <img th:src="@{/images/logo.png}" alt="MediCare Logo" style="max-width: 150px; height: auto;">
+            </div>
+                
+                <nav class="nav flex-column mb-auto">
+                    <a th:href="@{/recepcao/visao-dia}" class="nav-link d-flex align-items-center">
+                        Visão do dia
+                    </a>
+                    <a th:href="@{/recepcao/pacientes}" class="nav-link d-flex align-items-center">
+                        Pacientes
+                    </a>
+                    <a th:href="@{/recepcao/agenda}" class="nav-link active d-flex align-items-center border-start border-primary border-4 ps-3 ms-n3">
+                        Agenda
+                    </a>
+                    <a th:href="@{/recepcao/fila}" class="nav-link d-flex align-items-center">
+                        Fila de espera
+                    </a>
+                    <a th:href="@{/recepcao/pagamentos}" class="nav-link d-flex align-items-center">
+                        Pagamentos
+                    </a>
+                </nav>
+                            <div class="mt-auto mb-3 mx-3">
+                    <a th:href="@{/logout}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center fw-medium">
+                        <i class="bi bi-box-arrow-left me-2"></i> Sair do Sistema
+                    </a>
+                </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="flex-grow-1 bg-light">
+                <!-- Header -->
+                <header class="bg-white p-3 border-bottom d-flex justify-content-between align-items-center shadow-sm" style="height: 70px;">
+                    <div></div>
+                    <div class="d-flex align-items-center">
+                        <div class="me-3 text-end">
+                            <div class="fw-bold fs-6" style="line-height: 1.2;" th:text="${nomeUsuario}">Recepção</div>
+                            <small class="text-muted" style="font-size: 0.75rem;">Recepção</small>
+                        </div>
+                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px; background-color: #4f7cac !important;">
+                            <span th:text="${nomeUsuario != null ? nomeUsuario.substring(0,2).toUpperCase() : 'RC'}">RC</span>
+                        </div>
+                    </div>
+                </header>
+                
+                <!-- Content Padding -->
+                <div class="p-4 animate-fade-in">
+                    
+                    <div class="mb-4">
+                        <h2 class="fw-bold mb-1">Agenda médica</h2>
+                        <p class="text-muted">Horários livres, reservados e bloqueados</p>
+                    </div>
+                    
+                    <div class="card dashboard-card p-4">
+                        
+                        <!-- Filters & Actions -->
+                        <div class="row g-3 mb-4 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-medium text-muted">Data</label>
+                                <input type="date" class="form-control" value="2026-08-22">
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-medium text-muted">Médico</label>
+                                <select class="form-select">
+                                    <option selected>Dr. Marcos Silva - Cardiologia</option>
+                                    <option value="1">Dra. Beatriz Nunes - Pediatria</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a th:href="@{/recepcao/agenda/novo}" class="btn btn-teal px-4"><i class="bi bi-plus-lg me-1"></i> Novo agendamento</a>
+                            </div>
+                        </div>
+                        
+                        <!-- Tabela de Consultas da Agenda -->
+                        <div class="border rounded p-4 mt-4">
+                            <!-- Alertas Flash -->
+                            <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                                <i class="bi bi-check-circle me-2"></i><span th:text="${sucesso}"></span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                                <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${erro}"></span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-bold mb-0">Consultas Agendadas</h6>
+                                <small class="text-muted">Horários reservados do dia</small>
+                            </div>
+                            
+                            <!-- Table -->
+                            <div class="table-responsive" th:if="${consultas != null and !#lists.isEmpty(consultas)}">
+                                <table class="table align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-3 border-0">Data/Hora</th>
+                                            <th class="border-0">Paciente</th>
+                                            <th class="border-0">Médico</th>
+                                            <th class="border-0">Motivo</th>
+                                            <th class="border-0">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="c : ${consultas}" class="border-bottom">
+                                            <td class="fw-bold ps-3 py-3" th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy HH:mm')}">Data</td>
+                                            <td th:text="${c.paciente.nome}">Paciente</td>
+                                            <td class="text-muted" th:text="${c.medico.usuario.nome}">Médico</td>
+                                            <td th:text="${c.motivo ?: '—'}">—</td>
+                                            <td>
+                                                <span class="badge rounded-pill px-3 py-1 bg-primary bg-opacity-10 text-primary" th:text="${c.status}">STATUS</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Mensagem sem dados -->
+                            <div th:if="${consultas == null or #lists.isEmpty(consultas)}" class="text-center py-5">
+                                <i class="bi bi-calendar-x fs-1 text-muted opacity-50"></i>
+                                <p class="text-muted mt-3 mb-0">Nenhuma consulta agendada.</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- Scripts Adicionais de ValidaÃ§Ã£o e Popups -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/inputmask/5.0.7/inputmask.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
+

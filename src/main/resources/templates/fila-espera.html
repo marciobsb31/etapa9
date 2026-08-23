@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fila de Espera - MediCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .btn-teal { background-color: #2a9d8f; color: white; border-color: #2a9d8f; }
+        .btn-teal:hover { background-color: #21867a; color: white; }
+        .btn-outline-teal { color: #2a9d8f; border-color: #2a9d8f; background-color: white; }
+        .btn-outline-teal:hover { background-color: #2a9d8f; color: white; }
+        .status-flow { background: linear-gradient(135deg, #e3f2fd, #e8f5e9); border-radius: 12px; padding: 1rem 1.5rem; }
+        .step-badge { display: inline-flex; align-items: center; font-size: 0.8rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="d-flex flex-column flex-md-row" style="min-height: 100vh;">
+            <!-- Sidebar -->
+            <aside class="sidebar p-3 d-flex flex-column" style="width: 250px; min-width: 250px;">
+                <div class="d-flex justify-content-center align-items-center mb-4">
+                <img th:src="@{/images/logo.png}" alt="MediCare Logo" style="max-width: 150px; height: auto;">
+            </div>
+                <nav class="nav flex-column mb-auto">
+                    <a th:href="@{/recepcao/visao-dia}" class="nav-link d-flex align-items-center"><i class="bi bi-grid me-2"></i>Visão do dia</a>
+                    <a th:href="@{/recepcao/pacientes}" class="nav-link d-flex align-items-center"><i class="bi bi-people me-2"></i>Pacientes</a>
+                    <a th:href="@{/recepcao/agenda}" class="nav-link d-flex align-items-center"><i class="bi bi-calendar me-2"></i>Agenda</a>
+                    <a th:href="@{/recepcao/fila}" class="nav-link active d-flex align-items-center"><i class="bi bi-list-ol me-2"></i>Fila de espera</a>
+                    <a th:href="@{/recepcao/pagamentos}" class="nav-link d-flex align-items-center"><i class="bi bi-cash-coin me-2"></i>Pagamentos</a>
+                </nav>
+                <div class="mt-auto mb-3 mx-1">
+                    <a th:href="@{/logout}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center fw-medium">
+                        <i class="bi bi-box-arrow-left me-2"></i> Sair do Sistema
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-grow-1 bg-light">
+                <header class="bg-white p-3 border-bottom d-flex justify-content-between align-items-center shadow-sm" style="height: 70px;">
+                    <div></div>
+                    <div class="d-flex align-items-center">
+                        <div class="me-3 text-end">
+                            <div class="fw-bold fs-6" style="line-height: 1.2;">Juliana Lima</div>
+                            <small class="text-muted" style="font-size: 0.75rem;">Recepção</small>
+                        </div>
+                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px; background-color: #4f7cac !important;">JL</div>
+                    </div>
+                </header>
+
+                <div class="p-4 animate-fade-in">
+                    <div class="mb-4">
+                        <h2 class="fw-bold mb-1">Fila de espera</h2>
+                        <p class="text-muted">Atualize o status conforme a jornada do paciente</p>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dashboard-card p-4 h-100 d-flex flex-row align-items-center">
+                                <div class="rounded-circle bg-warning bg-opacity-15 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                                    <i class="bi bi-hourglass-split text-warning fs-5"></i>
+                                </div>
+                                <div><p class="text-muted mb-0 small fw-medium">Aguardando</p><h3 class="fw-bold mb-0">4</h3><p class="text-muted small mb-0 mt-1">Próximo: Carlos Mendes</p></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dashboard-card p-4 h-100 d-flex flex-row align-items-center">
+                                <div class="rounded-circle bg-info bg-opacity-15 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                                    <i class="bi bi-clock text-info fs-5"></i>
+                                </div>
+                                <div><p class="text-muted mb-0 small fw-medium">Espera média</p><h3 class="fw-bold mb-0">12 min</h3><p class="text-muted small mb-0 mt-1">Maior espera: 21 min</p></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dashboard-card p-4 h-100 d-flex flex-row align-items-center">
+                                <div class="rounded-circle bg-success bg-opacity-15 d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                                    <i class="bi bi-person-check text-success fs-5"></i>
+                                </div>
+                                <div><p class="text-muted mb-0 small fw-medium">Em atendimento</p><h3 class="fw-bold mb-0">2</h3><p class="text-muted small mb-0 mt-1">Com 2 médicos</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fluxo de status -->
+                    <div class="status-flow mb-4 d-flex align-items-center gap-2 flex-wrap">
+                        <span class="badge bg-secondary rounded-pill px-3 py-2 step-badge">Agendado</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge bg-primary rounded-pill px-3 py-2 step-badge">Chegou</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge bg-warning rounded-pill px-3 py-2 step-badge">Aguardando</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge bg-info rounded-pill px-3 py-2 step-badge">Em atendimento</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span class="badge bg-success rounded-pill px-3 py-2 step-badge">Finalizado</span>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="card dashboard-card p-0 overflow-hidden mb-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Chegada</th>
+                                        <th>Paciente</th>
+                                        <th>Médico</th>
+                                        <th>Motivo</th>
+                                        <th>Status atual</th>
+                                        <th class="pe-4 text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Fila do banco de dados -->
+                                    <tr th:each="c : ${fila}" class="border-bottom">
+                                        <td class="fw-medium ps-4 py-3" th:text="${#temporals.format(c.dataHora, 'HH:mm')}">--:--</td>
+                                        <td><b th:text="${c.paciente.nome}">Paciente</b></td>
+                                        <td class="text-muted" th:text="${c.medico.usuario.nome}">Médico</td>
+                                        <td th:text="${c.motivo ?: '—'}">—</td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-1"
+                                                  th:classappend="${c.status == 'AGUARDANDO'} ? 'bg-warning bg-opacity-15 text-warning' :
+                                                                  (${c.status == 'EM_ATENDIMENTO'} ? 'bg-info bg-opacity-15 text-info' :
+                                                                  (${c.status == 'FINALIZADO'} ? 'bg-success bg-opacity-15 text-success' :
+                                                                  (${c.status == 'CHEGOU'} ? 'bg-primary bg-opacity-15 text-primary' :
+                                                                  'bg-secondary bg-opacity-15 text-secondary')))"
+                                                  th:text="${c.status}">STATUS</span>
+                                        </td>
+                                        <td class="pe-4 text-center">
+                                            <!-- Botão CHEGOU -> AGUARDANDO -->
+                                            <form th:if="${c.status == 'CHEGOU'}" th:action="@{/recepcao/fila/avancar/{id}(id=${c.id})}" method="post" style="display:inline;">
+                                                <input type="hidden" name="novoStatus" value="AGUARDANDO">
+                                                <button class="btn btn-sm btn-teal px-2 me-1">
+                                                    <i class="bi bi-arrow-right-circle me-1"></i>Chamar
+                                                </button>
+                                            </form>
+                                            <!-- Botão AGUARDANDO -> EM_ATENDIMENTO -->
+                                            <form th:if="${c.status == 'AGUARDANDO'}" th:action="@{/recepcao/fila/avancar/{id}(id=${c.id})}" method="post" style="display:inline;">
+                                                <input type="hidden" name="novoStatus" value="EM_ATENDIMENTO">
+                                                <button class="btn btn-sm btn-teal px-2 me-1">
+                                                    <i class="bi bi-arrow-right-circle me-1"></i>Iniciar
+                                                </button>
+                                            </form>
+                                            <!-- Botão EM_ATENDIMENTO -> FINALIZADO -->
+                                            <form th:if="${c.status == 'EM_ATENDIMENTO'}" th:action="@{/recepcao/fila/avancar/{id}(id=${c.id})}" method="post" style="display:inline;">
+                                                <input type="hidden" name="novoStatus" value="FINALIZADO">
+                                                <button class="btn btn-sm btn-teal px-2 me-1">
+                                                    <i class="bi bi-check-circle me-1"></i>Finalizar
+                                                </button>
+                                            </form>
+                                            <!-- Botão ir ao pagamento -->
+                                            <a th:if="${c.status == 'FINALIZADO'}" th:href="@{/recepcao/pagamentos/{id}(id=${c.id})}" class="btn btn-sm btn-outline-teal px-2 me-1">
+                                                <i class="bi bi-cash-coin me-1"></i>Pagamento
+                                            </a>
+                                            <!-- Botão Cancelar -->
+                                            <form th:if="${c.status != 'FINALIZADO' and c.status != 'CANCELADO'}" th:action="@{/recepcao/fila/cancelar/{id}(id=${c.id})}" method="post" style="display:inline;"
+                                                  th:onsubmit="'return confirm(\'Cancelar consulta de ' + ${c.paciente.nome} + '?\');'">
+                                                <button class="btn btn-sm btn-outline-danger px-2">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <!-- Mensagem vazia -->
+                                    <tr th:if="${fila == null or #lists.isEmpty(fila)}">
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            <i class="bi bi-hourglass fs-1 opacity-50"></i>
+                                            <p class="mt-2 mb-0">Nenhum paciente na fila agora.</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        function avancarStatus(nomePaciente, rowId, statusAtual, proximoStatus, corBadge) {
+            Swal.fire({
+                title: 'Avançar status?',
+                html: '<b>' + nomePaciente + '</b><br>De: <i>' + statusAtual + '</i> → <b>' + proximoStatus + '</b>',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#2a9d8f',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sim, avançar!',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Atualiza o badge visualmente
+                    const badgeEl = document.querySelector('.status-badge-' + rowId);
+                    if (badgeEl) {
+                        badgeEl.className = 'badge bg-' + corBadge + ' bg-opacity-15 text-' + corBadge + ' rounded-pill px-3 py-1 status-badge-' + rowId;
+                        badgeEl.textContent = proximoStatus;
+                    }
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: nomePaciente + ' → ' + proximoStatus,
+                        showConfirmButton: false,
+                        timer: 2500
+                    });
+                }
+            });
+        }
+
+        function cancelarConsulta(nomePaciente) {
+            Swal.fire({
+                title: 'Cancelar consulta?',
+                html: 'Tem certeza que deseja cancelar a consulta de <b>' + nomePaciente + '</b>? Esta ação não pode ser desfeita.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sim, cancelar!',
+                cancelButtonText: 'Voltar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'info',
+                        title: 'Consulta de ' + nomePaciente + ' cancelada.',
+                        showConfirmButton: false,
+                        timer: 2500
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico Clínico - MediCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .sidebar { background-color: #ffffff; border-right: 1px solid #e9ecef; }
+        .nav-link { color: #495057; font-weight: 500; padding: 0.8rem 1rem; border-radius: 0.5rem; margin-bottom: 0.2rem; }
+        .nav-link:hover, .nav-link.active { background-color: #f1f3f5; color: #2a9d8f; }
+        .btn-teal { background-color: #2a9d8f; color: white; border-color: #2a9d8f; }
+        .btn-teal:hover { background-color: #21867a; color: white; }
+    </style>
+</head>
+<body>
+    <div class="d-flex flex-column flex-md-row" style="min-height: 100vh;">
+        <!-- Sidebar -->
+        <aside class="sidebar p-3 d-flex flex-column" style="width: 250px; min-width: 250px;">
+            <div class="d-flex justify-content-center align-items-center mb-4">
+                <img th:src="@{/images/logo.png}" alt="MediCare Logo" style="max-width: 150px; height: auto;">
+            </div>
+            
+            <nav class="nav flex-column mb-auto">
+                <a th:href="@{/medico/dashboard}" class="nav-link d-flex align-items-center"><i class="bi bi-person-lines-fill me-2"></i>Meus Pacientes</a>
+                <a th:href="@{/medico/historico}" class="nav-link active d-flex align-items-center"><i class="bi bi-clock-history me-2"></i>Histórico Clínico</a>
+            </nav>
+            <div class="mt-auto mb-3 mx-1">
+                <a th:href="@{/logout}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center fw-medium">
+                    <i class="bi bi-box-arrow-left me-2"></i> Sair
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-grow-1">
+            <header class="bg-white p-3 border-bottom d-flex justify-content-between align-items-center shadow-sm" style="height: 70px;">
+                <div></div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-end">
+                        <div class="fw-bold fs-6" style="line-height: 1.2;" th:text="${nomeUsuario}">Dr(a) Médico</div>
+                        <small class="text-muted">Médico(a)</small>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-4">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1">Histórico Clínico</h2>
+                    <p class="text-muted mb-0">Atendimentos finalizados por você</p>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Data / Hora</th>
+                                    <th>Paciente</th>
+                                    <th>Queixa Principal</th>
+                                    <th>Diagnóstico</th>
+                                    <th class="text-end">Retorno</th>
+                                    <th class="text-center">Documentos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(historico)}">
+                                    <td colspan="5" class="text-center text-muted py-4">Nenhum histórico encontrado.</td>
+                                </tr>
+                                <tr th:each="p : ${historico}">
+                                    <td>
+                                        <div th:text="${#temporals.format(p.consulta.dataHora, 'dd/MM/yyyy')}">10/10/2026</div>
+                                        <small class="text-muted" th:text="${#temporals.format(p.consulta.dataHora, 'HH:mm')}">14:00</small>
+                                    </td>
+                                    <td class="fw-medium" th:text="${p.consulta.paciente.nome}">Nome do Paciente</td>
+                                    <td th:text="${p.queixaPrincipal}">Dor de cabeça</td>
+                                    <td th:text="${p.diagnostico}">Enxaqueca (G43)</td>
+                                    <td class="text-end" th:text="${p.dataRetornoSugerido != null ? #temporals.format(p.dataRetornoSugerido, 'dd/MM/yyyy') : '-'}">-</td>
+                                    <td class="text-center">
+                                        <a th:if="${p.prescricao != null and !p.prescricao.isEmpty()}" 
+                                           th:href="@{/medico/imprimir/receita/{id}(id=${p.id})}" 
+                                           class="btn btn-sm btn-outline-primary" title="Imprimir Receita" target="_blank">
+                                            <i class="bi bi-file-medical"></i>
+                                        </a>
+                                        <a th:if="${p.atestado != null and !p.atestado.isEmpty()}" 
+                                           th:href="@{/medico/imprimir/atestado/{id}(id=${p.id})}" 
+                                           class="btn btn-sm btn-outline-success" title="Imprimir Atestado" target="_blank">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </a>
+                                        <a th:if="${p.laudo != null and !p.laudo.isEmpty()}" 
+                                           th:href="@{/medico/imprimir/laudo/{id}(id=${p.id})}" 
+                                           class="btn btn-sm btn-outline-info" title="Imprimir Laudo" target="_blank">
+                                            <i class="bi bi-file-earmark-medical"></i>
+                                        </a>
+                                        <span th:if="${(p.prescricao == null or p.prescricao.isEmpty()) and (p.atestado == null or p.atestado.isEmpty()) and (p.laudo == null or p.laudo.isEmpty())}" class="text-muted small">
+                                            -
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
